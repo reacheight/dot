@@ -1,3 +1,0 @@
-return {
-  "nsidorenco/neotest-vstest",
-}
