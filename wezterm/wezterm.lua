@@ -13,17 +13,11 @@ config.default_prog = { "pwsh.exe", "-NoLogo" }
 config.window_decorations = "RESIZE"
 config.enable_tab_bar = false
 
-config.color_scheme_dirs = { wezterm.home_dir }
-config.color_scheme = "tokyonight_moon"
+config.color_scheme = "Tokyo Night Storm"
 
 config.colors = {
   indexed = { [241] = "#65bcff" },
 }
-
-config.underline_thickness = 3
-config.cursor_thickness = 4
-config.underline_position = -6
-config.enable_kitty_graphics = true
 
 config.window_frame = {
   border_left_width = 0,
@@ -87,7 +81,6 @@ config.mouse_bindings = {
   },
 }
 
-config.font = wezterm.font("JetBrains Mono")
 config.bold_brightens_ansi_colors = true
 config.font_rules = {
   {
