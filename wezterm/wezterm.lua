@@ -56,6 +56,8 @@ config.keys = {
   { key = "RightArrow", mods = "LEADER", action = act.AdjustPaneSize({ "Right", 5 }) },
   { key = "UpArrow", mods = "LEADER", action = act.AdjustPaneSize({ "Up", 5 }) },
   { key = "DownArrow", mods = "LEADER", action = act.AdjustPaneSize({ "Down", 5 }) },
+  { key = "p", mods = "LEADER", action = act.ActivateCommandPalette },
+  { key = "d", mods = "LEADER", action = act.ShowLauncherArgs({ flags = "DOMAINS|FUZZY" }) },
   {
     key = "i",
     mods = "LEADER",
