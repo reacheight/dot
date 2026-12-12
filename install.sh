@@ -174,6 +174,22 @@ install_lazygit() {
   command -v lazygit >/dev/null || die "lazygit is not on PATH after install"
 }
 
+install_fisher_plugins() {
+  local fishfile="$DOTFILES/fish/fishfile"
+  if [[ ! -s "$fishfile" ]]; then
+    warn "No fish/fishfile in the repo; capture your plugins with: fisher list > fishfile"
+    return 0
+  fi
+
+  if ! fish -c 'type -q fisher' >/dev/null 2>&1; then
+    log "Installing fisher"
+    fish -c 'curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source && fisher install jorgebucaran/fisher'
+  fi
+
+  log "Installing fisher plugins from fish/fishfile"
+  fish -c 'fisher install (cat -)' <"$fishfile"
+}
+
 install_maple_nf() {
   local dest="$HOME/.local/share/fonts/maple-mono-nf"
   local url="https://github.com/subframe7536/maple-font/releases/latest/download/MapleMono-NF.zip"
@@ -226,6 +242,7 @@ main() {
   configure_git
   install_packages
   install_lazygit
+  install_fisher_plugins
   install_maple_nf
   set_login_shell_fish
   link_configs
