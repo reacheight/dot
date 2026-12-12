@@ -7,6 +7,9 @@ DOTFILES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 GIT_NAME="Roman Mendaliev"
 GIT_EMAIL="reacheight8@gmail.com"
 
+LAZYGIT_REPO="jesseduffield/lazygit"
+LAZYGIT_FALLBACK_VERSION="v0.67.0"
+
 if [[ -t 1 ]]; then
   GREEN=$'\033[32m'
   YELLOW=$'\033[33m'
@@ -98,17 +101,16 @@ configure_git() {
 install_packages() {
   ensure_copr_plugin
 
-  # Ghostty is COPR-only on Fedora. lazygit, yazi, and zoxide are not always
+  # Ghostty is COPR-only on Fedora. yazi, and zoxide are not always
   # in the official repos, so enable their COPRs before the install transaction.
   enable_copr scottames/ghostty
-  enable_copr atim/lazygit
   enable_copr lihaohong/yazi
   enable_copr atim/zoxide
   enable_copr wezfurlong/wezterm-nightly
 
-  log "Installing nvim, ghostty, wezterm, fish, lazygit, yazi, JetBrains Mono, and extras"
+  log "Installing nvim, ghostty, wezterm, fish, yazi, JetBrains Mono, and extras"
   run_root dnf install -y \
-    neovim ghostty wezterm fish lazygit yazi git-delta \
+    neovim ghostty wezterm fish yazi git-delta \
     jetbrains-mono-fonts unzip curl fontconfig \
     ffmpeg-free jq poppler-utils fd-find ripgrep fzf zoxide wl-clipboard \
     dotnet-sdk-10.0
@@ -117,10 +119,59 @@ install_packages() {
   run_root dnf install -y 7zip || run_root dnf install -y p7zip p7zip-plugins
 
   local cmd
-  for cmd in nvim ghostty wezterm fish lazygit yazi delta jq fd rg fzf zoxide ffmpeg wl-copy pdftotext; do
+  for cmd in nvim ghostty wezterm fish yazi delta jq fd rg fzf zoxide ffmpeg wl-copy pdftotext; do
     command -v "$cmd" >/dev/null || die "$cmd is not on PATH after install"
   done
   command -v 7z >/dev/null || command -v 7za >/dev/null || die "7z is not on PATH after install"
+}
+
+latest_lazygit_tag() {
+  curl -fsSL --retry 3 -o /dev/null -w '%{url_effective}' \
+    "https://github.com/${LAZYGIT_REPO}/releases/latest" |
+    grep -Po 'tag/\Kv[0-9.]+' || true
+}
+
+install_lazygit() {
+  local tag
+  tag=$(latest_lazygit_tag)
+  if [[ -z "$tag" ]]; then
+    tag=$LAZYGIT_FALLBACK_VERSION
+    warn "Could not resolve the latest lazygit release, falling back to $tag"
+  fi
+  local version=${tag#v}
+
+  local arch
+  case "$(uname -m)" in
+  x86_64) arch=x86_64 ;;
+  aarch64) arch=arm64 ;;
+  *) die "lazygit ships no prebuilt binary for $(uname -m)" ;;
+  esac
+
+  local installed=""
+  if command -v lazygit >/dev/null 2>&1; then
+    installed=$(lazygit --version 2>/dev/null | grep -Po '(?<!git )version=\K[0-9.]+') || true
+  fi
+  if [[ "$installed" == "$version" ]]; then
+    log "lazygit $version already installed"
+    return 0
+  fi
+
+  local url
+  url="https://github.com/${LAZYGIT_REPO}/releases/download/${tag}/lazygit_${version}_linux_${arch}.tar.gz"
+  if [[ -n "$installed" ]]; then
+    log "Upgrading lazygit: $installed -> $version"
+  else
+    log "Installing lazygit $version"
+  fi
+
+  local tmp
+  tmp=$(mktemp -d)
+  curl -fL --retry 3 -o "$tmp/lazygit.tar.gz" "$url"
+  tar -xzf "$tmp/lazygit.tar.gz" -C "$tmp" lazygit
+  run_root install -m 0755 "$tmp/lazygit" /usr/local/bin/lazygit
+  rm -rf "$tmp"
+
+  command -v lazygit >/dev/null || die "lazygit is not on PATH after install"
 }
 
 install_maple_nf() {
@@ -174,6 +225,7 @@ main() {
   require_fedora
   configure_git
   install_packages
+  install_lazygit
   install_maple_nf
   set_login_shell_fish
   link_configs
