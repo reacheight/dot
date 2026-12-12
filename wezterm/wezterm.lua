@@ -8,7 +8,9 @@ config.window_background_opacity = 1.0
 config.initial_rows = 35
 config.initial_cols = 150
 
-config.default_prog = { "pwsh.exe", "-NoLogo" }
+if wezterm.target_triple == "x86_64-pc-windows-msvc" then
+  config.default_prog = { "pwsh.exe", "-NoLogo" }
+end
 
 config.window_decorations = "RESIZE"
 config.enable_tab_bar = false
@@ -86,17 +88,17 @@ config.font_rules = {
   {
     intensity = "Bold",
     italic = true,
-    font = wezterm.font({ family = "Maple Mono", weight = "Bold", style = "Italic" }),
+    font = wezterm.font({ family = "Maple Mono NF", weight = "Bold", style = "Italic" }),
   },
   {
     italic = true,
     intensity = "Half",
-    font = wezterm.font({ family = "Maple Mono", weight = "DemiBold", style = "Italic" }),
+    font = wezterm.font({ family = "Maple Mono NF", weight = "DemiBold", style = "Italic" }),
   },
   {
     italic = true,
     intensity = "Normal",
-    font = wezterm.font({ family = "Maple Mono", style = "Italic" }),
+    font = wezterm.font({ family = "Maple Mono NF", style = "Italic" }),
   },
 }
 
