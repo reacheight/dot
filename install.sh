@@ -104,10 +104,11 @@ install_packages() {
   enable_copr atim/lazygit
   enable_copr lihaohong/yazi
   enable_copr atim/zoxide
+  enable_copr wezfurlong/wezterm-nightly
 
-  log "Installing nvim, ghostty, fish, lazygit, yazi, JetBrains Mono, and extras"
+  log "Installing nvim, ghostty, wezterm, fish, lazygit, yazi, JetBrains Mono, and extras"
   run_root dnf install -y \
-    neovim ghostty fish lazygit yazi git-delta \
+    neovim ghostty wezterm fish lazygit yazi git-delta \
     jetbrains-mono-fonts unzip curl fontconfig \
     ffmpeg-free jq poppler-utils fd-find ripgrep fzf zoxide wl-clipboard \
     dotnet-sdk-10.0
@@ -116,7 +117,7 @@ install_packages() {
   run_root dnf install -y 7zip || run_root dnf install -y p7zip p7zip-plugins
 
   local cmd
-  for cmd in nvim ghostty fish lazygit yazi delta jq fd rg fzf zoxide ffmpeg wl-copy pdftotext; do
+  for cmd in nvim ghostty wezterm fish lazygit yazi delta jq fd rg fzf zoxide ffmpeg wl-copy pdftotext; do
     command -v "$cmd" >/dev/null || die "$cmd is not on PATH after install"
   done
   command -v 7z >/dev/null || command -v 7za >/dev/null || die "7z is not on PATH after install"
@@ -159,24 +160,14 @@ set_login_shell_fish() {
 }
 
 link_configs() {
-  log "Linking nvim, lazygit, ghostty, and fish configs"
+  log "Linking nvim, lazygit, ghostty, wezterm, and fish configs"
   link "$HOME/.config/nvim" "$DOTFILES/nvim"
   link "$HOME/.config/lazygit" "$DOTFILES/lazygit"
   link "$HOME/.config/ghostty" "$DOTFILES/ghostty"
+  link "$HOME/.config/wezterm" "$DOTFILES/wezterm"
   # Link only config.fish so fish can still write fish_variables locally.
   link "$HOME/.config/fish/config.fish" "$DOTFILES/fish/config.fish"
   link "$HOME/.config/yazi" "$DOTFILES/yazi"
-}
-
-ghostty_desktop_id() {
-  local candidate
-  for candidate in com.mitchellh.ghostty.desktop ghostty.desktop; do
-    if [[ -f "/usr/share/applications/$candidate" || -f "$HOME/.local/share/applications/$candidate" ]]; then
-      printf '%s\n' "$candidate"
-      return 0
-    fi
-  done
-  printf '%s\n' "com.mitchellh.ghostty.desktop"
 }
 
 main() {
